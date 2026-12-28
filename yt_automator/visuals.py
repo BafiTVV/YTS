@@ -120,6 +120,7 @@ class VisualFetcher:
         return ((query.source == "archive" and self._search_commons(text, used))
                 or (self.pexels_key and self._search("video", text, spec, used))
                 or (self.pixabay_key and self._search_pixabay(text, spec, used))
+                or (self.pixabay_key and self._search_pixabay_image(text, spec, used))
                 or (self.pexels_key and self._search("photo", text, spec, used))
                 or self._search_commons(text, used)
                 or None)
@@ -141,6 +142,25 @@ class VisualFetcher:
             # Pixabay cannot filter videos by orientation; a landscape clip would lose most of its width in a Short.
             if asset not in used and file and (file["height"] > file["width"]) == (spec.orientation == "portrait"):
                 return {"asset": asset, "url": file["link"], "kind": "video", "credit": f"{hit['user']} (Pixabay)"}
+        return None
+
+    def _search_pixabay_image(self, query: str, spec: FormatSpec, used: set[str]) -> dict[str, Any] | None:
+        """Fallback to a still photo when Pixabay has no suitable video."""
+        try:
+            response = self.session.get("https://pixabay.com/api/", timeout=20, params={
+                "key": self.pixabay_key, "q": query, "image_type": "photo", "orientation": spec.orientation,
+                "per_page": 20, "safesearch": "true"})
+            response.raise_for_status()
+            hits = response.json().get("hits", [])
+        except (requests.RequestException, ValueError) as exc:
+            logger.warning("Pixabay image search failed for '%s': %s", query, type(exc).__name__)
+            return None
+        for hit in hits:
+            asset = f"pixabay:image:{hit['id']}"
+            url = hit.get("largeImageURL") or hit.get("webformatURL")
+            if asset not in used and url and hit.get("imageWidth", 0) >= 600 and hit.get("imageHeight", 0) >= 600:
+                return {"asset": asset, "url": url, "kind": "image", "fit": True,
+                        "credit": f"{hit['user']} (Pixabay)"}
         return None
 
     def _search_commons(self, query: str, used: set[str]) -> dict[str, Any] | None:
