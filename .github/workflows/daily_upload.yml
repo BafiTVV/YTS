@@ -2,9 +2,11 @@ name: Daily YouTube Automation Pipeline
 
 on:
   schedule:
-    # 12:17 UTC = 6:17 PM in Dhaka. GitHub delays scheduled runs, most of all at full hours.
-    # For an exact publishing time set the PUBLISH_TIME variable.
-    - cron: '17 12 * * *'
+    # Three daily runs, staggered to spread generation and review across the day.
+    # UTC: 09:17, 14:17, 19:17. Local time shifts with daylight saving.
+    - cron: '17 9 * * *'
+    - cron: '17 14 * * *'
+    - cron: '17 19 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
