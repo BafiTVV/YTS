@@ -25,11 +25,23 @@ PRIVACY_STATUSES = ("public", "private", "unlisted")
 VISUAL_MODES = ("auto", "ai", "footage")
 
 DEFAULT_CATEGORIES = (
-    "human body and health", "animal behaviour", "oceans and marine life", "space and astronomy",
-    "ancient history", "modern history", "inventions and engineering", "geography and extreme places",
-    "food and cooking", "language and writing", "mathematics and probability", "psychology",
-    "plants and fungi", "weather and climate", "art and music", "economics and money",
-    "transport and infrastructure", "computing and the internet", "sports and games",
+    "human body and health",
+    "horror fiction and scary scenarios",
+    "real mysteries and unexplained events",
+    "what if hypothetical scenarios",
+    "space and astronomy",
+    "science and technology",
+    "animal behaviour and wildlife",
+    "oceans and marine life",
+    "ancient history and historical mysteries",
+    "modern history and strange true events",
+    "psychology and the human mind",
+    "geography and extreme places",
+    "weather and natural phenomena",
+    "inventions and engineering",
+    "computing and the internet",
+    "plants and fungi",
+    "food and cooking",
     "everyday objects and materials",
 )
 
