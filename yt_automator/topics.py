@@ -163,7 +163,11 @@ class TopicSelector:
             f"Write the topics in {self.settings.language}.",
             f"Each topic is {scope}.",
             f"Spread them evenly over these categories and copy the category name exactly: {'; '.join(categories)}",
-            "Every topic must be about a different, concrete, verifiable subject.",
+            "Every topic must be about a different, concrete subject.",
+            "For real mysteries and strange true events, use documented events and never invent evidence or present rumors as facts.",
+            "For horror fiction, clearly treat the idea as fictional; do not imply an invented event really happened.",
+            "For what-if topics, make the hypothetical premise explicit and explain plausible consequences using established science.",
+            "Vary categories across the channel: body, horror, mysteries, what-if, science, space, history and nature.",
             "Use plain, specific wording under 90 characters. Vary the sentence structure; do not reuse a template.",
             "Avoid the words 'hidden', 'secret' and 'secretly'.",
         ]
