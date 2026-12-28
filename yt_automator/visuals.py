@@ -121,6 +121,7 @@ class VisualFetcher:
                 or (self.pexels_key and self._search("video", text, spec, used))
                 or (self.pixabay_key and self._search_pixabay(text, spec, used))
                 or (self.pexels_key and self._search("photo", text, spec, used))
+                or self._search_commons(text, used)
                 or None)
 
     def _search_pixabay(self, query: str, spec: FormatSpec, used: set[str]) -> dict[str, Any] | None:
