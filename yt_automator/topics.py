@@ -162,11 +162,15 @@ class TopicSelector:
             f"Channel niche: {self.settings.niche}",
             f"Write the topics in {self.settings.language}.",
             f"Each topic is {scope}.",
-            "Spread them evenly over these categories and copy the category name exactly: "\n            f"{'; '.join(categories)}",
+            "Spread them evenly over these categories and copy the category name exactly: "
+            f"{'; '.join(categories)}",
             "Every topic must be about a different, concrete subject.",
-            "For real mysteries and strange true events, use documented events. "\n            "Never invent evidence or present rumors as facts.",
-            "For horror fiction, clearly treat the idea as fictional. "\n            "Do not imply an invented event really happened.",
-            "For what-if topics, make the hypothetical premise explicit and explain "\n            "plausible consequences using established science.",
+            "For real mysteries and strange true events, use documented events. "
+            "Never invent evidence or present rumors as facts.",
+            "For horror fiction, clearly treat the idea as fictional. "
+            "Do not imply an invented event really happened.",
+            "For what-if topics, make the hypothetical premise explicit and explain "
+            "plausible consequences using established science.",
             "Vary categories across the channel: body, horror, mysteries, what-if, science, space, history and nature.",
             "Use plain, specific wording under 90 characters. Vary the sentence structure; do not reuse a template.",
             "Avoid the words 'hidden', 'secret' and 'secretly'.",
