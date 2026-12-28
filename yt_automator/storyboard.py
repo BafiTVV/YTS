@@ -19,7 +19,7 @@ from yt_automator.topics import keywords
 
 logger = logging.getLogger(__name__)
 
-# Two complementary looks alternate within each video to create one recognisable hybrid identity.
+# A 3D-first identity: roughly two 3D scenes for every hand-drawn scene.
 HYBRID_STYLES = {
     "hand_drawn": (
         "hand-drawn educational editorial illustration, visible pencil and ink linework, "
@@ -113,7 +113,7 @@ class Illustrator:
                  for i in range(len(shots))]
         texts = [" ".join(s.text for s, o in zip(shots, owner, strict=True) if o == n) for n in range(count)]
         board = self._storyboard(texts, topic)
-        logger.info("Drawing %d hybrid hand-drawn/3D pictures", count)
+        logger.info("Drawing %d 3D-first hybrid pictures", count)
 
         def draw(n: int) -> str | None:
             scene_style = HYBRID_STYLES[board.scenes[n].style]
@@ -149,7 +149,7 @@ class Illustrator:
         numbered = "\n".join(f"{i + 1}. {t}" for i, t in enumerate(texts))
         prompt = f"""\
 You are the art director of a hybrid illustrated explainer video titled "{topic}".
-Alternate visual styles between consecutive scenes, starting with hand_drawn, then 3d, then hand_drawn, and so on.
+Use a 3D-first mix: approximately two 3D scenes for every one hand_drawn scene. Start with 3D. Avoid long runs of the same style.
 Available styles:
 - hand_drawn: handmade pencil-and-ink educational illustration with subtle watercolor/colored-pencil texture.
 - 3d: polished stylised 3D animated educational film still with tactile materials and cinematic depth.
@@ -179,7 +179,7 @@ NARRATION PARTS:
             board = self.ai.generate(request, Storyboard, writer=True)
             board.scenes = board.scenes[:len(texts)]
             for index, scene in enumerate(board.scenes):
-                scene.style = "hand_drawn" if index % 2 == 0 else "3d"
+                scene.style = "hand_drawn" if index % 3 == 2 else "3d"
             if len(board.scenes) < len(texts):
                 logger.warning("The storyboard has %d of %d scenes; asking again", len(board.scenes), len(texts))
                 continue
