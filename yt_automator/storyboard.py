@@ -6,6 +6,7 @@ import logging
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -18,14 +19,20 @@ from yt_automator.topics import keywords
 
 logger = logging.getLogger(__name__)
 
-# Clearly stylised looks: they suit explainers and cannot be mistaken for real footage.
-DEFAULT_STYLES = (
-    "stylised 3D animated film still, soft rounded shapes, dramatic rim light, rich saturated colours",
-    "bold graphic novel panel, heavy black ink, halftone shading, limited palette of teal, orange and cream",
-    "layered paper-cut diorama, visible paper texture, deep shadows between layers, warm studio light",
-    "painterly concept art, visible brush strokes, strong silhouettes, moody atmospheric light",
-    "retro mid-century science illustration, grainy print texture, flat shapes, muted primary colours",
-)
+# Two complementary looks alternate within each video to create one recognisable hybrid identity.
+HYBRID_STYLES = {
+    "hand_drawn": (
+        "hand-drawn educational editorial illustration, visible pencil and ink linework, "
+        "subtle watercolor and colored-pencil texture, expressive simplified shapes, "
+        "warm cream paper undertone, restrained teal, coral and golden-yellow palette"
+    ),
+    "3d": (
+        "high-quality stylised 3D animated educational film still, tactile rounded materials, "
+        "soft sculpted forms, cinematic depth, gentle volumetric lighting, "
+        "restrained teal, coral and golden-yellow palette"
+    ),
+}
+DEFAULT_STYLES = tuple(HYBRID_STYLES.values())
 MOVES = ("push_in", "pan_right", "pull_out", "tilt_up", "pan_left", "tilt_down")
 TRANSITIONS = ("smoothleft", "zoomin", "smoothup", "fade")
 
@@ -33,6 +40,7 @@ TRANSITIONS = ("smoothleft", "zoomin", "smoothup", "fade")
 class Scene(BaseModel):
     subject: str
     picture: str
+    style: Literal["hand_drawn", "3d"] = "hand_drawn"
 
 
 class Storyboard(BaseModel):
@@ -104,13 +112,15 @@ class Illustrator:
         owner = [i if i < head else head + (i - head) * (count - head) // (len(shots) - head)
                  for i in range(len(shots))]
         texts = [" ".join(s.text for s, o in zip(shots, owner, strict=True) if o == n) for n in range(count)]
-        styles = self.settings.visual_styles or DEFAULT_STYLES
-        style = styles[seed % len(styles)]
-        board = self._storyboard(texts, style, topic)
-        logger.info("Drawing %d pictures in style: %s", count, style)
+        board = self._storyboard(texts, topic)
+        logger.info("Drawing %d hybrid hand-drawn/3D pictures", count)
 
         def draw(n: int) -> str | None:
-            prompt = (f"{board.scenes[n].picture}\n\nMain subject: {board.scenes[n].subject}.\nArt style: {style}.\n"
+            scene_style = HYBRID_STYLES[board.scenes[n].style]
+            prompt = (f"{board.scenes[n].picture}\n\nMain subject: {board.scenes[n].subject}.\n"
+                      f"Art style: {scene_style}.\n"
+                      "Keep a consistent visual identity across the video: the same restrained teal, coral "
+                      "and golden-yellow palette, clear silhouettes, friendly educational tone. "
                       f"Composition: {spec.aspect_ratio} frame, one clear focal point in "
                       "the upper two thirds, simple lower third. "
                       "No text, letters, numbers, logos, borders or watermarks.")
@@ -135,13 +145,19 @@ class Illustrator:
             pictures[n] = pictures[n] or pictures[n - 1]
         return [Clip(str(pictures[o]), "image") for o in owner]
 
-    def _storyboard(self, texts: list[str], style: str, topic: str) -> Storyboard:
+    def _storyboard(self, texts: list[str], topic: str) -> Storyboard:
         numbered = "\n".join(f"{i + 1}. {t}" for i, t in enumerate(texts))
         prompt = f"""\
-You are the art director of an illustrated explainer video titled "{topic}". Art style: {style}.
+You are the art director of a hybrid illustrated explainer video titled "{topic}".
+Alternate visual styles between consecutive scenes, starting with hand_drawn, then 3d, then hand_drawn, and so on.
+Available styles:
+- hand_drawn: handmade pencil-and-ink educational illustration with subtle watercolor/colored-pencil texture.
+- 3d: polished stylised 3D animated educational film still with tactile materials and cinematic depth.
+Both styles share a restrained teal, coral and golden-yellow palette and friendly educational tone.
 For each of the {len(texts)} numbered narration parts, give:
 - subject: the one thing the viewer sees first, in 2 to 5 words
 - picture: a description of the picture in English in 25 to 45 words
+- style: exactly "hand_drawn" or "3d", alternating as specified
 
 Rules:
 - viewers must recognise the topic with the sound off: show the literal thing, action, person or place that the part
@@ -162,6 +178,8 @@ NARRATION PARTS:
         for _ in range(3):
             board = self.ai.generate(request, Storyboard, writer=True)
             board.scenes = board.scenes[:len(texts)]
+            for index, scene in enumerate(board.scenes):
+                scene.style = "hand_drawn" if index % 2 == 0 else "3d"
             if len(board.scenes) < len(texts):
                 logger.warning("The storyboard has %d of %d scenes; asking again", len(board.scenes), len(texts))
                 continue
