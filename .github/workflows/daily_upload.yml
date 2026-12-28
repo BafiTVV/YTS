@@ -2,11 +2,36 @@ name: Daily YouTube Automation Pipeline
 
 on:
   schedule:
-    # Three daily runs, staggered to spread generation and review across the day.
-    # UTC: 09:17, 14:17, 19:17. Local time shifts with daylight saving.
-    - cron: '17 9 * * *'
-    - cron: '17 14 * * *'
-    - cron: '17 19 * * *'
+    # CurivexaFacts audience windows, scheduled in UTC for Czech winter time (CET).
+    # GitHub cron uses UTC; during Czech summer time (CEST), runs occur one hour later locally.
+    # Monday: 12:30, 18:30, 19:45 CET
+    - cron: '30 11 * * 1'
+    - cron: '30 17 * * 1'
+    - cron: '45 18 * * 1'
+    # Tuesday: 12:30, 18:30, 20:30 CET
+    - cron: '30 11 * * 2'
+    - cron: '30 17 * * 2'
+    - cron: '30 19 * * 2'
+    # Wednesday: 12:30, 18:30, 21:00 CET
+    - cron: '30 11 * * 3'
+    - cron: '30 17 * * 3'
+    - cron: '0 20 * * 3'
+    # Thursday: 08:30, 17:30, 19:30 CET
+    - cron: '30 7 * * 4'
+    - cron: '30 16 * * 4'
+    - cron: '30 18 * * 4'
+    # Friday: 12:30, 16:00, 19:00 CET
+    - cron: '30 11 * * 5'
+    - cron: '0 15 * * 5'
+    - cron: '0 18 * * 5'
+    # Saturday: 08:00, 17:30, 19:30 CET
+    - cron: '0 7 * * 6'
+    - cron: '30 16 * * 6'
+    - cron: '30 18 * * 6'
+    # Sunday: 08:00, 16:30, 19:00 CET
+    - cron: '0 7 * * 0'
+    - cron: '30 15 * * 0'
+    - cron: '0 18 * * 0'
   workflow_dispatch:
     inputs:
       dry_run:
