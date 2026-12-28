@@ -136,12 +136,17 @@ Channel niche: {self.settings.niche}
 Open with this line, or a sharper version of it: {hook}
 If that line or the topic turns out to be false, replace it: say what is really true, and give the video a true title.
 
-- length: {spec.min_words + 10} to {spec.max_words - 15} words in total
+- length: 85 to 105 words in total. This is mandatory: count the words before returning the script.
+  Never return fewer than 85 words. If the draft is short, add useful, concrete explanation supported by the
+  reference material; do not pad with repetition or filler. Stay within the format's hard limits ({spec.min_words}
+  to {spec.max_words} words).
 - structure: {structure}
 {storytelling}
 - rhythm: mix very short sentences with longer ones; address the viewer directly
 - text: natural spoken language only; no stage directions, markdown, emoji, or section names
 - facts: only well-established ones. Never invent numbers, names, studies or quotes; leave out what is uncertain.
+  Do not use sensational claims such as dissolving metal, burning wood, or melting flesh unless the reference
+  material directly proves the exact claim. Prefer precise, modest wording over dramatic exaggeration.
   Take figures and names from the reference material when it is given, and say them in your own words
 - plain words: a 12-year-old understands every word. Say "sweat" instead of "secretions" and "think" instead of
   "hypothesize". At most one technical name in a short video, and only if the story needs it
