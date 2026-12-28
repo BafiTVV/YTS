@@ -149,7 +149,7 @@ class Illustrator:
         numbered = "\n".join(f"{i + 1}. {t}" for i, t in enumerate(texts))
         prompt = f"""\
 You are the art director of a hybrid illustrated explainer video titled "{topic}".
-Use a 3D-first mix: approximately two 3D scenes for every one hand_drawn scene. Start with 3D. Avoid long runs of the same style.
+Use a 3D-first mix: approximately two 3D scenes for every one hand_drawn scene.\nStart with 3D. Avoid long runs of the same style.
 Available styles:
 - hand_drawn: handmade pencil-and-ink educational illustration with subtle watercolor/colored-pencil texture.
 - 3d: polished stylised 3D animated educational film still with tactile materials and cinematic depth.
@@ -157,7 +157,7 @@ Both styles share a restrained teal, coral and golden-yellow palette and friendl
 For each of the {len(texts)} numbered narration parts, give:
 - subject: the one thing the viewer sees first, in 2 to 5 words
 - picture: a description of the picture in English in 25 to 45 words
-- style: exactly "hand_drawn" or "3d", alternating as specified
+- style: exactly "hand_drawn" or "3d", following the 3D-first mix
 
 Rules:
 - viewers must recognise the topic with the sound off: show the literal thing, action, person or place that the part
