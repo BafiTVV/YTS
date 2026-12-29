@@ -132,6 +132,8 @@ idna==3.22
     #   yarl
 iniconfig==2.3.1
     # via pytest
+openai>=2.0,<3
+    # via yt-automator (pyproject.toml)
 multidict==7.3.0
     # via
     #   -c requirements.txt
