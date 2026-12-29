@@ -11,6 +11,7 @@ from openai import APIConnectionError, APIStatusError, AuthenticationError, Open
 from pydantic import BaseModel, ValidationError
 
 from yt_automator.errors import AIError
+
 logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
 _TRANSIENT_CODES = {408, 409, 429, 500, 502, 503, 504}
