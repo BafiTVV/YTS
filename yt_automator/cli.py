@@ -164,7 +164,12 @@ def cmd_doctor(settings: Settings, _: argparse.Namespace) -> int:
         return "set"
 
     def models() -> str:
-        ai = AIClient(settings.groq_api_key, settings.groq_model, gemini_api_key=settings.gemini_api_key, gemini_model=settings.gemini_model)
+        ai = AIClient(
+            settings.groq_api_key,
+            settings.groq_model,
+            gemini_api_key=settings.gemini_api_key,
+            gemini_model=settings.gemini_model,
+        )
         missing = ai.missing_models()
         if missing:
             raise PipelineError(f"not available: {', '.join(missing)}")
