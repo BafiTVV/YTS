@@ -25,23 +25,22 @@ def fake_client(content=None, error=None):
 
 def test_structured_json_output():
     fake, calls = fake_client('{"value": 5}')
-    ai = AIClient("groq-key", clients={"Groq": fake})
+    ai = AIClient("gemini-key", clients={"Gemini": fake})
     assert ai.generate("prompt", Out).value == 5
-    assert calls[0]["model"] == "llama-3.3-70b-versatile"
+    assert calls[0]["model"] == "gemini-helium"
     assert calls[0]["response_format"] == {"type": "json_object"}
     assert "JSON Schema" in calls[0]["messages"][0]["content"]
 
 
-def test_groq_failure_uses_gemini_fallback():
-    groq, _ = fake_client(error=RuntimeError("Groq down"))
-    gemini, calls = fake_client('{"value": 9}')
-    ai = AIClient("groq-key", gemini_api_key="gemini-key", clients={"Groq": groq, "Gemini": gemini})
-    assert ai.generate("prompt", Out).value == 9
-    assert len(calls) == 1
+def test_gemini_failure_is_reported_without_other_provider():
+    gemini, _ = fake_client(error=RuntimeError("Gemini down"))
+    ai = AIClient("gemini-key", clients={"Gemini": gemini}, attempts=1)
+    with pytest.raises(AIError, match="Gemini failed"):
+        ai.generate("prompt", Out)
 
 
 def test_invalid_json_is_rejected():
     fake, _ = fake_client('{"value": "not-an-int"}')
-    ai = AIClient("groq-key", clients={"Groq": fake}, attempts=1)
-    with pytest.raises(AIError, match="All configured AI providers failed"):
+    ai = AIClient("gemini-key", clients={"Gemini": fake}, attempts=1)
+    with pytest.raises(AIError, match="Gemini failed"):
         ai.generate("prompt", Out)
