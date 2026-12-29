@@ -10,7 +10,7 @@ class ConfigError(PipelineError):
 
 
 class AIError(PipelineError):
-    """Every configured Gemini model failed."""
+    """The configured OpenAI model failed."""
 
 
 class NoUniqueTopicError(PipelineError):
