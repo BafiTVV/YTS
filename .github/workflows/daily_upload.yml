@@ -120,7 +120,6 @@ jobs:
           DAILY_LONGFORM_COUNT: ${{ vars.DAILY_LONGFORM_COUNT }}
           VISUAL_MODE: ${{ (inputs.visual_mode && inputs.visual_mode != 'default') && inputs.visual_mode || vars.VISUAL_MODE }}
           VISUAL_STYLES: ${{ vars.VISUAL_STYLES }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           WIKIMEDIA_CONTACT: ${{ vars.WIKIMEDIA_CONTACT }}
           AI_IMAGES_SHORT: ${{ vars.AI_IMAGES_SHORT }}
           AI_IMAGES_LONG: ${{ vars.AI_IMAGES_LONG }}
