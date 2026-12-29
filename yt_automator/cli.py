@@ -81,9 +81,9 @@ def cmd_run(settings: Settings, args: argparse.Namespace) -> int:
         return 0
     notes: list[str] = []
     try:
-        settings.require("openai_api_key")
+        settings.require("groq_api_key", "gemini_api_key")
         db = Database(settings.db_file)
-        ai = AIClient(settings.openai_api_key, settings.openai_model)
+        ai = AIClient(settings.groq_api_key, settings.groq_model, gemini_api_key=settings.gemini_api_key, gemini_model=settings.gemini_model)
         client = None
         if not args.dry_run:
             # Checked first: a revoked token should fail in seconds, not after rendering.
@@ -97,7 +97,7 @@ def cmd_run(settings: Settings, args: argparse.Namespace) -> int:
         logger.exception("The run could not start")
         notifier.notify(settings, f"❌ YT Automator ({settings.channel}) could not start: {exc}")
         return 1
-    notes += [f"OpenAI model {model}: {reason}" for model, reason in ai.unavailable.items()]
+    notes += [f"AI model {model}: {reason}" for model, reason in ai.unavailable.items()]
     summary = notifier.format_summary(settings.channel, results, notes)
     logger.info("Finished\n%s", summary)
     write_report(db, settings.channel, settings.output_dir / "report.html")
@@ -155,7 +155,7 @@ def cmd_report(settings: Settings, _: argparse.Namespace) -> int:
 def cmd_doctor(settings: Settings, _: argparse.Namespace) -> int:
     """Runs every check, so that one pass shows everything that needs attention."""
     def keys() -> str:
-        settings.require("openai_api_key", "pexels_api_key")
+        settings.require("groq_api_key", "gemini_api_key")
         return "set"
 
     def models() -> str:
@@ -163,7 +163,7 @@ def cmd_doctor(settings: Settings, _: argparse.Namespace) -> int:
         missing = ai.missing_models()
         if missing:
             raise PipelineError(f"not available: {', '.join(missing)}")
-        return ", ".join(dict.fromkeys((settings.openai_model,)))
+        return f"Groq: {settings.groq_model}; Gemini fallback: {settings.gemini_model}"
 
     def pictures() -> str:
         return "AI pictures (Cloudflare)" if settings.draws_pictures else "footage (no Cloudflare account set)"
@@ -180,7 +180,7 @@ def cmd_doctor(settings: Settings, _: argparse.Namespace) -> int:
         return "valid" if manage else "valid, upload only (no statistics, playlists or 'approve')"
 
     failed = False
-    checks = [("FFmpeg", lambda: ensure_ffmpeg() or "installed"), ("API keys", keys), ("OpenAI models", models),
+    checks = [("FFmpeg", lambda: ensure_ffmpeg() or "installed"), ("API keys", keys), ("AI providers", models),
               ("Pictures", pictures), ("Caption font", font), ("YouTube token", token)]
     for name, check in checks:
         try:
