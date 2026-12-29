@@ -100,7 +100,7 @@ jobs:
       - name: Produce and publish
         id: pipeline
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -111,7 +111,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           # Repository variables. An undefined one is empty, which means "use the default".
-          GEMINI_MODELS: ${{ vars.GEMINI_MODELS }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           CHANNEL_NICHE: ${{ vars.CHANNEL_NICHE }}
           TOPIC_CATEGORIES: ${{ vars.TOPIC_CATEGORIES }}
           CONTENT_LANGUAGE: ${{ vars.CONTENT_LANGUAGE }}
@@ -120,7 +120,7 @@ jobs:
           DAILY_LONGFORM_COUNT: ${{ vars.DAILY_LONGFORM_COUNT }}
           VISUAL_MODE: ${{ (inputs.visual_mode && inputs.visual_mode != 'default') && inputs.visual_mode || vars.VISUAL_MODE }}
           VISUAL_STYLES: ${{ vars.VISUAL_STYLES }}
-          GEMINI_WRITER_MODELS: ${{ vars.GEMINI_WRITER_MODELS }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           WIKIMEDIA_CONTACT: ${{ vars.WIKIMEDIA_CONTACT }}
           AI_IMAGES_SHORT: ${{ vars.AI_IMAGES_SHORT }}
           AI_IMAGES_LONG: ${{ vars.AI_IMAGES_LONG }}
