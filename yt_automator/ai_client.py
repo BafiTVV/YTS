@@ -1,12 +1,14 @@
 """OpenAI client with schema-validated structured output and retries."""
 from __future__ import annotations
 import logging
-import random
+import secrets
 import time
 from typing import TypeVar
+
 import httpx
 from openai import APIConnectionError, APIStatusError, AuthenticationError, OpenAI, RateLimitError
 from pydantic import BaseModel, ValidationError
+
 from yt_automator.errors import AIError
 logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
@@ -43,7 +45,7 @@ class AIClient:
                 last_error, reason = exc, type(exc).__name__
             logger.warning("OpenAI attempt %d/%d failed: %s", attempt, self.attempts, reason)
             if attempt < self.attempts:
-                time.sleep(min(2 ** attempt, 8) + random.uniform(0, 1))
+                time.sleep(min(2 ** attempt, 8) + secrets.randbelow(1000) / 1000)
         raise AIError(f"OpenAI failed after {self.attempts} attempts. Last error: {last_error}") from last_error
     def missing_models(self) -> list[str]:
         return []
