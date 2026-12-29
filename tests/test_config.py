@@ -18,8 +18,8 @@ def env(tmp_path, **extra):
 
 
 def test_empty_variables_mean_default(base):
-    s = load_settings(env=env(base, GROQ_MODEL="", DAILY_SHORTS_COUNT=" ", APPROVAL_MODE=""))
-    assert s.shorts_count == 1 and s.groq_model == "openai/gpt-oss-120b" and not s.approval_mode
+    s = load_settings(env=env(base, GEMINI_MODEL="", DAILY_SHORTS_COUNT=" ", APPROVAL_MODE=""))
+    assert s.shorts_count == 1 and s.gemini_model == "gemini-helium" and not s.approval_mode
     assert not s.draws_pictures  # works without any optional account
 
 
@@ -42,7 +42,7 @@ def test_invalid_settings_are_rejected(base, values):
 
 
 def test_secrets_are_refused_in_profiles_and_hidden_in_repr(base):
-    (base / "channels" / "x.toml").write_text('groq_api_key = "k"\n')
+    (base / "channels" / "x.toml").write_text('gemini_api_key = "k"\n')
     with pytest.raises(ConfigError, match="secret"):
         load_settings("x", env(base))
-    assert "topsecret" not in repr(load_settings(env=env(base, GROQ_API_KEY="topsecret")))
+    assert "topsecret" not in repr(load_settings(env=env(base, GEMINI_API_KEY="topsecret")))
