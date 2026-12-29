@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from typing import ClassVar
 
 import pytest
 from pydantic import BaseModel
@@ -49,9 +50,13 @@ def test_invalid_json_is_rejected():
 
 def test_transient_503_retries_with_backoff(monkeypatch):
     class ServiceUnavailable(Exception):
-        status_code = 503
-        body = {"error": {"message": "Temporarily overloaded"}}
-        response = SimpleNamespace(headers={"x-goog-request-id": "req-test"})
+        status_code: ClassVar[int] = 503
+        body: ClassVar[dict[str, dict[str, str]]] = {
+            "error": {"message": "Temporarily overloaded"}
+        }
+        response: ClassVar[SimpleNamespace] = SimpleNamespace(
+            headers={"x-goog-request-id": "req-test"}
+        )
 
     calls = []
     waits = []
