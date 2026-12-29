@@ -159,7 +159,7 @@ def cmd_doctor(settings: Settings, _: argparse.Namespace) -> int:
         return "set"
 
     def models() -> str:
-        ai = AIClient(settings.openai_api_key, settings.openai_model, settings.openai_model)
+        ai = AIClient(settings.openai_api_key, settings.openai_model)
         missing = ai.missing_models()
         if missing:
             raise PipelineError(f"not available: {', '.join(missing)}")
