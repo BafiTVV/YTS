@@ -18,8 +18,8 @@ def env(tmp_path, **extra):
 
 
 def test_empty_variables_mean_default(base):
-    s = load_settings(env=env(base, GEMINI_MODELS="", DAILY_SHORTS_COUNT=" ", APPROVAL_MODE=""))
-    assert s.shorts_count == 1 and s.gemini_models[0] == "gemini-3.5-flash-lite" and not s.approval_mode
+    s = load_settings(env=env(base, OPENAI_MODEL="", DAILY_SHORTS_COUNT=" ", APPROVAL_MODE=""))
+    assert s.shorts_count == 1 and s.openai_model[0] == "gpt-4.1-mini" and not s.approval_mode
     assert not s.draws_pictures  # works without any optional account
 
 
@@ -42,7 +42,7 @@ def test_invalid_settings_are_rejected(base, values):
 
 
 def test_secrets_are_refused_in_profiles_and_hidden_in_repr(base):
-    (base / "channels" / "x.toml").write_text('gemini_api_key = "k"\n')
+    (base / "channels" / "x.toml").write_text('openai_api_key = "k"\n')
     with pytest.raises(ConfigError, match="secret"):
         load_settings("x", env(base))
-    assert "topsecret" not in repr(load_settings(env=env(base, GEMINI_API_KEY="topsecret")))
+    assert "topsecret" not in repr(load_settings(env=env(base, OPENAI_API_KEY="topsecret")))
