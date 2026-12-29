@@ -81,14 +81,9 @@ def cmd_run(settings: Settings, args: argparse.Namespace) -> int:
         return 0
     notes: list[str] = []
     try:
-        settings.require("groq_api_key", "gemini_api_key")
+        settings.require("gemini_api_key")
         db = Database(settings.db_file)
-        ai = AIClient(
-            settings.groq_api_key,
-            settings.groq_model,
-            gemini_api_key=settings.gemini_api_key,
-            gemini_model=settings.gemini_model,
-        )
+        ai = AIClient(settings.gemini_api_key, settings.gemini_model)
         client = None
         if not args.dry_run:
             # Checked first: a revoked token should fail in seconds, not after rendering.
@@ -173,7 +168,7 @@ def cmd_doctor(settings: Settings, _: argparse.Namespace) -> int:
         missing = ai.missing_models()
         if missing:
             raise PipelineError(f"not available: {', '.join(missing)}")
-        return f"Groq: {settings.groq_model}; Gemini fallback: {settings.gemini_model}"
+        return f"Gemini: {settings.gemini_model}"
 
     def pictures() -> str:
         return "AI pictures (Cloudflare)" if settings.draws_pictures else "footage (no Cloudflare account set)"
