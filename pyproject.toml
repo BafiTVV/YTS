@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "yt-automator"
 version = "2.0.0"
 description = "Free AI YouTube automation: researches, writes, narrates, renders and uploads faceless Shorts and long videos."
-keywords = ["youtube-automation", "youtube-shorts", "faceless-video", "ai-video-generator", "text-to-video", "gemini", "edge-tts", "ffmpeg"]
+keywords = ["youtube-automation", "youtube-shorts", "faceless-video", "ai-video-generator", "text-to-video", "openai", "edge-tts", "ffmpeg"]
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
