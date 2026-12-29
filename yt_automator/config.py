@@ -70,13 +70,14 @@ FORMATS: dict[str, FormatSpec] = {
 @dataclass(frozen=True)
 class Settings:
     channel: str = "default"
-    openai_api_key: str = field(default="", repr=False)
+    groq_api_key: str = field(default="", repr=False)
+    gemini_api_key: str = field(default="", repr=False)
     pexels_api_key: str = field(default="", repr=False)
     pixabay_api_key: str = field(default="", repr=False)
     cloudflare_account_id: str = field(default="", repr=False)
     cloudflare_api_token: str = field(default="", repr=False)
-    # Only models with a free tier. The stronger ones have small daily limits, so they only write scripts.
-    openai_model: str = "gpt-4.1-mini"
+    groq_model: str = "llama-3.3-70b-versatile"
+    gemini_model: str = "gemini-2.5-flash"
     wikimedia_contact: str = ""
     niche: str = "interesting facts and educational content for a general audience"
     categories: tuple[str, ...] = DEFAULT_CATEGORIES
@@ -161,8 +162,8 @@ class Settings:
         for name in ("shorts_count", "longs_count"):
             if not 0 <= getattr(self, name) <= 20:
                 raise ConfigError(f"{name} must be between 0 and 20")
-        if not self.openai_model or not self.tts_voices or not self.categories:
-            raise ConfigError("OPENAI_MODEL, TTS_VOICES and TOPIC_CATEGORIES must not be empty")
+        if not self.groq_model or not self.gemini_model or not self.tts_voices or not self.categories:
+            raise ConfigError("GROQ_MODEL, GEMINI_MODEL, TTS_VOICES and TOPIC_CATEGORIES must not be empty")
         if not 1 <= self.caption_words <= 8:
             raise ConfigError("CAPTION_WORDS must be between 1 and 8")
         if not 0 <= self.transition_seconds <= 1:
@@ -198,12 +199,14 @@ def _path(value: object) -> Path:
 
 # Environment variable -> (settings field, parser). Channel profiles use the lower-case field name.
 _ENV = {
-    "OPENAI_API_KEY": ("openai_api_key", str),
+    "GROQ_API_KEY": ("groq_api_key", str),
+    "GEMINI_API_KEY": ("gemini_api_key", str),
     "PEXELS_API_KEY": ("pexels_api_key", str),
     "PIXABAY_API_KEY": ("pixabay_api_key", str),
     "CLOUDFLARE_ACCOUNT_ID": ("cloudflare_account_id", str),
     "CLOUDFLARE_API_TOKEN": ("cloudflare_api_token", str),
-    "OPENAI_MODEL": ("openai_model", str),
+    "GROQ_MODEL": ("groq_model", str),
+    "GEMINI_MODEL": ("gemini_model", str),
     "WIKIMEDIA_CONTACT": ("wikimedia_contact", str),
     "CHANNEL_NICHE": ("niche", str),
     "TOPIC_CATEGORIES": ("categories", _list),
@@ -247,7 +250,7 @@ _ENV = {
     "TOPIC_QUEUE_FILE": ("queue_file", _path),
 }
 _PARSERS = dict(_ENV.values())
-_SECRET_FIELDS = {"openai_api_key", "pexels_api_key", "pixabay_api_key", "cloudflare_account_id",
+_SECRET_FIELDS = {"groq_api_key", "gemini_api_key", "pexels_api_key", "pixabay_api_key", "cloudflare_account_id",
                   "cloudflare_api_token", "telegram_bot_token", "discord_webhook_url"}
 
 
