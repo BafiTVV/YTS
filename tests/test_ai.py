@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 import pytest
 from pydantic import BaseModel
-from openai import AuthenticationError, RateLimitError
+from openai import AuthenticationError
 from yt_automator.ai_client import AIClient
 from yt_automator.errors import AIError
 class Out(BaseModel):
