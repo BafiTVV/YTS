@@ -27,7 +27,7 @@ def test_structured_json_output():
     fake, calls = fake_client('{"value": 5}')
     ai = AIClient("gemini-key", clients={"Gemini": fake})
     assert ai.generate("prompt", Out).value == 5
-    assert calls[0]["model"] == "gemini-helium"
+    assert calls[0]["model"] == "gemini-3.8-flash"
     assert calls[0]["response_format"] == {"type": "json_object"}
     assert "JSON Schema" in calls[0]["messages"][0]["content"]
 
@@ -44,3 +44,31 @@ def test_invalid_json_is_rejected():
     ai = AIClient("gemini-key", clients={"Gemini": fake}, attempts=1)
     with pytest.raises(AIError, match="Gemini failed"):
         ai.generate("prompt", Out)
+
+
+
+def test_transient_503_retries_with_backoff(monkeypatch):
+    class ServiceUnavailable(Exception):
+        status_code = 503
+        body = {"error": {"message": "Temporarily overloaded"}}
+        response = SimpleNamespace(headers={"x-goog-request-id": "req-test"})
+
+    calls = []
+    waits = []
+
+    def create(**kwargs):
+        calls.append(kwargs)
+        if len(calls) < 3:
+            raise ServiceUnavailable("service unavailable")
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content='{"value": 7}'))]
+        )
+
+    monkeypatch.setattr("yt_automator.ai_client.time.sleep", waits.append)
+    fake = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    ai = AIClient("gemini-key", clients={"Gemini": fake})
+    assert ai.generate("prompt", Out).value == 7
+    assert len(calls) == 3
+    assert len(waits) == 2
+    assert waits[0] >= 15
+    assert waits[1] >= 30
