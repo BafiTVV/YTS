@@ -28,7 +28,7 @@ class FakeAI:
 
 @pytest.fixture
 def settings(tmp_path):
-    return Settings(groq_api_key="g", pexels_api_key="p", output_dir=tmp_path / "out", logs_dir=tmp_path,
+    return Settings(gemini_api_key="g", pexels_api_key="p", output_dir=tmp_path / "out", logs_dir=tmp_path,
                     data_dir=tmp_path, queue_file=tmp_path / "queue.txt", music_dir=tmp_path / "music",
                     token_file=tmp_path / "token.json", client_secrets_file=tmp_path / "client.json",
                     categories=("space", "food", "history", "animals"))
