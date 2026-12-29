@@ -1,5 +1,6 @@
 """OpenAI client with schema-validated structured output and retries."""
 from __future__ import annotations
+
 import logging
 import secrets
 import time
