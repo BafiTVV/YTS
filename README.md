@@ -43,7 +43,7 @@ queue / AI topic -> research -> script -> review -> voice -> shots -> pictures -
 
 | Step | Built with |
 |---|---|
-| Topic, script, fact check | Google Gemini API, Wikipedia |
+| Topic, script, fact check | Groq primary, Gemini fallback, Wikipedia |
 | Voice and word timing | Microsoft Edge-TTS, gTTS as fallback |
 | Pictures | FLUX.2 on Cloudflare Workers AI, Pexels, Pixabay, Wikimedia Commons |
 | Captions, motion, sound, rendering | FFmpeg and libass |
@@ -63,7 +63,7 @@ pip install -r requirements.txt
 cp .env.example .env                               # then add your keys
 ```
 
-1. Create a [Gemini key](https://aistudio.google.com/apikey) and a [Pexels key](https://www.pexels.com/api/).
+1. Create [Groq](https://console.groq.com/keys) and [Gemini](https://aistudio.google.com/apikey) API keys.
 2. In the [Google Cloud Console](https://console.cloud.google.com/) enable **YouTube Data API v3**, create an
    OAuth client of type *Desktop app* and save it as `client_secrets.json`.
 3. Sign in and check everything:
@@ -123,7 +123,7 @@ Add these **secrets** under *Settings > Secrets and variables > Actions*:
 
 | Secret | Value |
 |---|---|
-| `GEMINI_API_KEY`, `PEXELS_API_KEY` | Your keys |
+| `GROQ_API_KEY`, `GEMINI_API_KEY` | AI keys (Groq primary, Gemini fallback) |\n| `PEXELS_API_KEY` | Optional video and photo source |
 | `YOUTUBE_CLIENT_SECRETS` | Contents of `client_secrets.json` |
 | `YOUTUBE_TOKEN` | Contents of `youtube_token.json` |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | Optional: free AI pictures |
