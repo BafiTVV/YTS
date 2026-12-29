@@ -100,7 +100,8 @@ jobs:
       - name: Produce and publish
         id: pipeline
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -111,7 +112,8 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           # Repository variables. An undefined one is empty, which means "use the default".
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           CHANNEL_NICHE: ${{ vars.CHANNEL_NICHE }}
           TOPIC_CATEGORIES: ${{ vars.TOPIC_CATEGORIES }}
           CONTENT_LANGUAGE: ${{ vars.CONTENT_LANGUAGE }}
