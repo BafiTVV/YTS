@@ -22,7 +22,7 @@ class AIClient:
     def __init__(
         self,
         gemini_api_key: str,
-        gemini_model: str = "gemini-3.8-flash",
+        gemini_model: str = "gemini-3.5-flash",
         *,
         attempts: int = 4,
         clients: dict[str, OpenAI] | None = None,
