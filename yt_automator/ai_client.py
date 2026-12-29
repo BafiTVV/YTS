@@ -1,53 +1,71 @@
-"""OpenAI client with schema-validated structured output and retries."""
+"""Groq-first AI client with Gemini fallback and Pydantic-validated JSON output."""
 from __future__ import annotations
-
+import json
 import logging
 import secrets
 import time
 from typing import TypeVar
-
-import httpx
-from openai import APIConnectionError, APIStatusError, AuthenticationError, OpenAI, RateLimitError
-from pydantic import BaseModel, ValidationError
-
+from openai import OpenAI
+from pydantic import BaseModel
 from yt_automator.errors import AIError
 
 logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
-_TRANSIENT_CODES = {408, 409, 429, 500, 502, 503, 504}
+
+
 class AIClient:
-    def __init__(self, api_key: str, model: str = "gpt-4.1-mini", *, attempts: int = 3, client: OpenAI | None = None):
-        self.model, self.attempts = model, attempts
+    """Uses Groq first and automatically falls back to Gemini when Groq fails."""
+
+    def __init__(self, groq_api_key: str, groq_model: str = "llama-3.3-70b-versatile", *,
+                 gemini_api_key: str = "", gemini_model: str = "gemini-2.5-flash",
+                 attempts: int = 2, clients: dict[str, OpenAI] | None = None):
+        self.attempts = max(1, attempts)
         self.unavailable: dict[str, str] = {}
-        self._client = client or OpenAI(api_key=api_key, timeout=120.0, max_retries=0)
+        self.models = {"Groq": groq_model, "Gemini": gemini_model}
+        self._clients: dict[str, OpenAI] = {}
+        if clients is not None:
+            self._clients.update(clients)
+        else:
+            if groq_api_key:
+                self._clients["Groq"] = OpenAI(
+                    api_key=groq_api_key, base_url="https://api.groq.com/openai/v1",
+                    timeout=120.0, max_retries=0)
+            if gemini_api_key:
+                self._clients["Gemini"] = OpenAI(
+                    api_key=gemini_api_key,
+                    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+                    timeout=120.0, max_retries=0)
+
     def generate(self, prompt: str, schema: type[T], *, temperature: float = 1.0, writer: bool = False) -> T:
         del writer
-        last_error: Exception | None = None
-        for attempt in range(1, self.attempts + 1):
-            try:
-                response = self._client.chat.completions.parse(
-                    model=self.model, messages=[{"role": "user", "content": prompt}],
-                    response_format=schema, temperature=temperature)
-                message = response.choices[0].message
-                if message.refusal:
-                    raise AIError(f"OpenAI refused the request: {message.refusal}")
-                if message.parsed is None:
-                    raise AIError("OpenAI returned no structured response")
-                return message.parsed
-            except AuthenticationError as exc:
-                raise AIError("OpenAI rejected OPENAI_API_KEY. Check the GitHub Secret.") from exc
-            except RateLimitError as exc:
-                raise AIError("OpenAI rate limit or spending limit reached. Check API billing and limits.") from exc
-            except APIStatusError as exc:
-                last_error = exc
-                if exc.status_code not in _TRANSIENT_CODES:
-                    raise AIError(f"OpenAI API error HTTP {exc.status_code}: {exc}") from exc
-                reason = f"HTTP {exc.status_code}"
-            except (APIConnectionError, httpx.TimeoutException, ValidationError) as exc:
-                last_error, reason = exc, type(exc).__name__
-            logger.warning("OpenAI attempt %d/%d failed: %s", attempt, self.attempts, reason)
-            if attempt < self.attempts:
-                time.sleep(min(2 ** attempt, 8) + secrets.randbelow(1000) / 1000)
-        raise AIError(f"OpenAI failed after {self.attempts} attempts. Last error: {last_error}") from last_error
+        if not self._clients:
+            raise AIError("No AI API key is configured. Add GROQ_API_KEY and/or GEMINI_API_KEY to GitHub Secrets.")
+        schema_text = json.dumps(schema.model_json_schema(), ensure_ascii=False)
+        request_prompt = (f"{prompt}\n\nReturn ONLY one valid JSON object matching this JSON Schema. "
+                          f"Do not use Markdown fences or add commentary.\nJSON Schema:\n{schema_text}")
+        errors: list[str] = []
+        for provider, client in self._clients.items():
+            model = self.models.get(provider, "")
+            for attempt in range(1, self.attempts + 1):
+                try:
+                    response = client.chat.completions.create(
+                        model=model, messages=[{"role": "user", "content": request_prompt}],
+                        response_format={"type": "json_object"}, temperature=temperature)
+                    content = response.choices[0].message.content
+                    if not content:
+                        raise ValueError("provider returned an empty response")
+                    return schema.model_validate_json(content)
+                except Exception as exc:
+                    status = getattr(exc, "status_code", None)
+                    reason = f"HTTP {status}" if status else f"{type(exc).__name__}: {exc}"
+                    errors.append(f"{provider} ({model}): {reason}")
+                    logger.warning("%s attempt %d/%d failed: %s", provider, attempt, self.attempts, reason)
+                    if attempt < self.attempts:
+                        time.sleep(min(2 ** attempt, 4) + secrets.randbelow(500) / 1000)
+                    if status in (400, 401, 403, 404, 429):
+                        break
+            self.unavailable[model] = errors[-1]
+        raise AIError("All configured AI providers failed. " + " | ".join(errors[-4:]))
+
     def missing_models(self) -> list[str]:
-        return []
+        return [self.models.get(name, name) for name in ("Groq", "Gemini") if name not in self._clients]
