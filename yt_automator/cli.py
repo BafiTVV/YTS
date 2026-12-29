@@ -83,7 +83,12 @@ def cmd_run(settings: Settings, args: argparse.Namespace) -> int:
     try:
         settings.require("groq_api_key", "gemini_api_key")
         db = Database(settings.db_file)
-        ai = AIClient(settings.groq_api_key, settings.groq_model, gemini_api_key=settings.gemini_api_key, gemini_model=settings.gemini_model)
+        ai = AIClient(
+            settings.groq_api_key,
+            settings.groq_model,
+            gemini_api_key=settings.gemini_api_key,
+            gemini_model=settings.gemini_model,
+        )
         client = None
         if not args.dry_run:
             # Checked first: a revoked token should fail in seconds, not after rendering.
