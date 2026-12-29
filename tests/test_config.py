@@ -19,7 +19,7 @@ def env(tmp_path, **extra):
 
 def test_empty_variables_mean_default(base):
     s = load_settings(env=env(base, GEMINI_MODEL="", DAILY_SHORTS_COUNT=" ", APPROVAL_MODE=""))
-    assert s.shorts_count == 1 and s.gemini_model == "gemini-helium" and not s.approval_mode
+    assert s.shorts_count == 1 and s.gemini_model == "gemini-3.8-flash" and not s.approval_mode
     assert not s.draws_pictures  # works without any optional account
 
 
