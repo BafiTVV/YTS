@@ -19,7 +19,7 @@ def env(tmp_path, **extra):
 
 def test_empty_variables_mean_default(base):
     s = load_settings(env=env(base, GROQ_MODEL="", DAILY_SHORTS_COUNT=" ", APPROVAL_MODE=""))
-    assert s.shorts_count == 1 and s.groq_model == "llama-3.3-70b-versatile" and not s.approval_mode
+    assert s.shorts_count == 1 and s.groq_model == "openai/gpt-oss-120b" and not s.approval_mode
     assert not s.draws_pictures  # works without any optional account
 
 
