@@ -75,7 +75,7 @@ class Settings:
     pixabay_api_key: str = field(default="", repr=False)
     cloudflare_account_id: str = field(default="", repr=False)
     cloudflare_api_token: str = field(default="", repr=False)
-    gemini_model: str = "gemini-helium"
+    gemini_model: str = "gemini-3.8-flash"
     wikimedia_contact: str = ""
     niche: str = "interesting facts and educational content for a general audience"
     categories: tuple[str, ...] = DEFAULT_CATEGORIES
