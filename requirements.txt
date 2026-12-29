@@ -53,7 +53,7 @@ google-auth-httplib2==0.4.4
     #   google-api-python-client
 google-auth-oauthlib==1.6.0
     # via yt-automator (pyproject.toml)
-openai>=2.0,<3
+openai==2.20.0
     # via yt-automator (pyproject.toml)
 googleapis-common-protos==1.76.0
     # via google-api-core
