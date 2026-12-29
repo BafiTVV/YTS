@@ -95,7 +95,7 @@ The project uses only services that cost nothing, and it has no paid option.
 
 | Task | Service | Free limit |
 |---|---|---|
-| Topics, scripts, checks | Gemini API | Daily request limits; when one model is used up, the next one takes over |
+| Topics, scripts, checks | Groq, Gemini fallback | Free-tier quotas vary by provider |
 | Facts, popular subjects | Wikipedia | No key needed |
 | AI pictures (optional) | Cloudflare Workers AI | 10,000 neurons a day, about 60 pictures |
 | Footage | Pexels, Pixabay (optional), Wikimedia Commons | Request limits far above daily use |
