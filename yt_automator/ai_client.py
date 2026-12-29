@@ -1,12 +1,15 @@
 """Groq-first AI client with Gemini fallback and Pydantic-validated JSON output."""
 from __future__ import annotations
+
 import json
 import logging
 import secrets
 import time
 from typing import TypeVar
+
 from openai import OpenAI
 from pydantic import BaseModel
+
 from yt_automator.errors import AIError
 
 logger = logging.getLogger(__name__)
