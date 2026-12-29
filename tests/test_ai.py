@@ -1,6 +1,8 @@
 from types import SimpleNamespace
+
 import pytest
 from pydantic import BaseModel
+
 from yt_automator.ai_client import AIClient
 from yt_automator.errors import AIError
 
