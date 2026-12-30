@@ -60,7 +60,7 @@ class Hooks(BaseModel):
 
 _METADATA_RULES = """\
 - title: accurate and specific, under 80 characters, no clickbait the script does not deliver, no hashtags
-- description: 2-3 sentences on what the viewer learns, then one short invitation to subscribe
+- description: one intriguing headline of 3 to 7 words only; no sources, credits, citations, links, hashtags, or subscribe request
 - tags: 5 to 10 relevant search tags
 - thumbnail_text: 2 to 4 words"""
 
