@@ -28,7 +28,7 @@ def test_structured_json_output():
     fake, calls = fake_client('{"value": 5}')
     ai = AIClient("gemini-key", clients={"Gemini": fake})
     assert ai.generate("prompt", Out).value == 5
-    assert calls[0]["model"] == "gemini-3.5-flash"
+    assert calls[0]["model"] == "gemini-3.5-flash-lite"
     assert calls[0]["response_format"] == {"type": "json_object"}
     assert "JSON Schema" in calls[0]["messages"][0]["content"]
 
