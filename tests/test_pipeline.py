@@ -71,8 +71,9 @@ def test_publishes_records_and_then_refuses_the_same_topic(world, db):
     assert (first.status, first.video_id) == ("published", "video1")
     row = db.history()[0]
     assert row["topic"] == "Honey never spoils in a jar" and row["category"] == "food"
-    assert "Footage: Ann" in youtube.uploads[0]["snippet"]["description"]
-    assert "https://en.wikipedia.org/wiki/Honey" in youtube.uploads[0]["snippet"]["description"]
+    assert youtube.uploads[0]["snippet"]["description"] == "D\n\n#Shorts"
+    assert "Sources:" not in youtube.uploads[0]["snippet"]["description"]
+    assert "Footage:" not in youtube.uploads[0]["snippet"]["description"]
     assert db.recent_assets() == {"pexels:photo:1"}
     assert second.status == "skipped" and len(youtube.uploads) == 1
 
