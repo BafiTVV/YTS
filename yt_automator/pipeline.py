@@ -47,13 +47,9 @@ def chapters(script: Script, words: list[Word]) -> str:
 
 
 def full_description(script: Script, words: list[Word], clips: list[Clip]) -> str:
-    parts = [script.description, chapters(script, words)]
-    credits = sorted({c.credit for c in clips if c.credit})
-    if credits:
-        parts.append("Footage: " + "; ".join(credits))
-    if script.source_urls:
-        parts.append("Sources:\n" + "\n".join(script.source_urls))
-    return "\n\n".join(p for p in parts if p)
+    """Keep the YouTube description short: one generated headline, no source or footage blocks."""
+    del words, clips
+    return script.description.strip()
 
 
 class Pipeline:
