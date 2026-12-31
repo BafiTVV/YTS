@@ -2,37 +2,16 @@ name: Daily YouTube Automation Pipeline
 
 on:
   schedule:
-    # Times from the user's table, interpreted as Europe/Prague local time.
-    # GitHub cron is UTC; these entries match CET (winter). During CEST (summer),
-    # scheduled runs will occur one hour later locally unless the cron list is adjusted.
-    # Monday local: 18:00, 22:00, and Tuesday 01:30
-    - cron: '0 17 * * 1'
-    - cron: '0 21 * * 1'
-    - cron: '30 0 * * 2'
-    # Tuesday local: 18:00, 22:00, and Wednesday 01:30
-    - cron: '0 17 * * 2'
-    - cron: '0 21 * * 2'
-    - cron: '30 0 * * 3'
-    # Wednesday local: 18:00, 21:30, and Thursday 01:00
-    - cron: '0 17 * * 3'
-    - cron: '30 20 * * 3'
-    - cron: '0 0 * * 4'
-    # Thursday local: 18:00, 21:30, and Friday 01:00
-    - cron: '0 17 * * 4'
-    - cron: '30 20 * * 4'
-    - cron: '0 0 * * 5'
-    # Friday local: 17:30, 21:00, and Saturday 02:00
-    - cron: '30 16 * * 5'
-    - cron: '0 20 * * 5'
-    - cron: '0 1 * * 6'
-    # Saturday local: 16:00, 20:00, and Sunday 02:00
-    - cron: '0 15 * * 6'
-    - cron: '0 19 * * 6'
-    - cron: '0 1 * * 0'
-    # Sunday local: 16:00, 20:30, and Monday 01:00
-    - cron: '0 15 * * 0'
-    - cron: '30 19 * * 0'
-    - cron: '0 0 * * 1'
+    # Six daily Shorts for a US audience, scheduled in Eastern Time (ET).
+    # GitHub cron uses UTC. These match 09:00, 12:00, 15:00, 18:00, 20:00,
+    # and 22:00 ET during standard time (EST). During daylight time (EDT),
+    # runs occur one hour earlier locally because GitHub cron has no DST timezone.
+    - cron: '0 14 * * *'
+    - cron: '0 17 * * *'
+    - cron: '0 20 * * *'
+    - cron: '0 23 * * *'
+    - cron: '0 1 * * *'
+    - cron: '0 3 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -116,7 +95,7 @@ jobs:
           TOPIC_CATEGORIES: ${{ vars.TOPIC_CATEGORIES }}
           CONTENT_LANGUAGE: ${{ vars.CONTENT_LANGUAGE }}
           FACT_CHECK: ${{ vars.FACT_CHECK }}
-          DAILY_SHORTS_COUNT: ${{ vars.DAILY_SHORTS_COUNT }}
+          DAILY_SHORTS_COUNT: '1'
           DAILY_LONGFORM_COUNT: ${{ vars.DAILY_LONGFORM_COUNT }}
           VISUAL_MODE: ${{ (inputs.visual_mode && inputs.visual_mode != 'default') && inputs.visual_mode || vars.VISUAL_MODE }}
           VISUAL_STYLES: ${{ vars.VISUAL_STYLES }}
